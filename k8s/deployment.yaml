@@ -1,0 +1,183 @@
+# Kubernetes namespace
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: tempconv
+---
+# Backend Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tempconv-backend
+  namespace: tempconv
+  labels:
+    app: tempconv-backend
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: tempconv-backend
+  template:
+    metadata:
+      labels:
+        app: tempconv-backend
+    spec:
+      containers:
+      - name: backend
+        image: gcr.io/PROJECT_ID/tempconv-backend:latest
+        ports:
+        - containerPort: 50051
+          name: grpc
+        env:
+        - name: PORT
+          value: "50051"
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "250m"
+          limits:
+            memory: "128Mi"
+            cpu: "500m"
+        livenessProbe:
+          tcpSocket:
+            port: 50051
+          initialDelaySeconds: 10
+          periodSeconds: 10
+        readinessProbe:
+          tcpSocket:
+            port: 50051
+          initialDelaySeconds: 5
+          periodSeconds: 5
+---
+# Backend Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: tempconv-backend-service
+  namespace: tempconv
+  labels:
+    app: tempconv-backend
+spec:
+  type: ClusterIP
+  selector:
+    app: tempconv-backend
+  ports:
+  - port: 50051
+    targetPort: 50051
+    protocol: TCP
+    name: grpc
+---
+# Frontend Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tempconv-frontend
+  namespace: tempconv
+  labels:
+    app: tempconv-frontend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: tempconv-frontend
+  template:
+    metadata:
+      labels:
+        app: tempconv-frontend
+    spec:
+      containers:
+      - name: frontend
+        image: gcr.io/PROJECT_ID/tempconv-frontend:latest
+        ports:
+        - containerPort: 80
+          name: http
+        env:
+        - name: BACKEND_HOST
+          value: "tempconv-backend-service"
+        - name: BACKEND_PORT
+          value: "50051"
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "128Mi"
+            cpu: "200m"
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 80
+          initialDelaySeconds: 10
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 80
+          initialDelaySeconds: 5
+          periodSeconds: 5
+---
+# Frontend Service (LoadBalancer for external access)
+apiVersion: v1
+kind: Service
+metadata:
+  name: tempconv-frontend-service
+  namespace: tempconv
+  labels:
+    app: tempconv-frontend
+spec:
+  type: LoadBalancer
+  selector:
+    app: tempconv-frontend
+  ports:
+  - port: 80
+    targetPort: 80
+    protocol: TCP
+    name: http
+---
+# Horizontal Pod Autoscaler for backend
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: tempconv-backend-hpa
+  namespace: tempconv
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: tempconv-backend
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70
+  - type: Resource
+    resource:
+      name: memory
+      target:
+        type: Utilization
+        averageUtilization: 80
+---
+# Horizontal Pod Autoscaler for frontend
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: tempconv-frontend-hpa
+  namespace: tempconv
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: tempconv-frontend
+  minReplicas: 2
+  maxReplicas: 5
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70

@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tempconv-backend
+  namespace: tempconv
+  labels:
+    app: tempconv-backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: tempconv-backend
+  template:
+    metadata:
+      labels:
+        app: tempconv-backend
+    spec:
+      containers:
+      - name: backend
+        image: us-central1-docker.pkg.dev/temperatureconv-485913/tempconv-repo/tempconv-backend:grpc-pure
+        ports:
+        - containerPort: 50051
+          name: grpc
+        env:
+        - name: PORT
+          value: "50051"
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "250m"
+          limits:
+            memory: "256Mi"
+            cpu: "500m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tempconv-backend-service
+  namespace: tempconv
+  labels:
+    app: tempconv-backend
+spec:
+  type: ClusterIP
+  selector:
+    app: tempconv-backend
+  ports:
+  - port: 50051
+    targetPort: 50051
+    protocol: TCP
+    name: grpc

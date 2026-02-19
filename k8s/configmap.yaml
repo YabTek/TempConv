@@ -1,0 +1,10 @@
+# ConfigMap for application configuration
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tempconv-config
+  namespace: tempconv
+data:
+  backend.host: "tempconv-backend-service"
+  backend.port: "50051"
+  log.level: "info"

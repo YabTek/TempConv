@@ -1,0 +1,81 @@
+# Git ignore file for Temperature Converter project
+
+# Backend (Go)
+backend/proto/
+backend/tempconv-backend
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+go.work
+
+# Frontend (Flutter)
+frontend/.dart_tool/
+frontend/.flutter-plugins
+frontend/.flutter-plugins-dependencies
+frontend/.packages
+frontend/.pub-cache/
+frontend/.pub/
+frontend/build/
+frontend/lib/generated/
+frontend/.flutter-plugins-dependencies
+frontend/.metadata
+
+# Docker
+*.log
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Kubernetes generated files
+k8s/*-generated.yaml
+
+# Environment files
+.env
+.env.local
+.env.production
+.env.development
+
+# Temporary files
+*.tmp
+*.bak
+*.backup
+temp/
+tmp/
+
+# OS files
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# Protocol Buffers generated files (optional - uncomment if you want to generate them locally)
+# *.pb.go
+# *.pbenum.dart
+# *.pbgrpc.dart
+# *.pbjson.dart
+
+# Test coverage
+coverage/
+*.cover
+*.coverage
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# k6 results
+summary.json
+
+# Node modules (if using Node.js tools)
+node_modules/

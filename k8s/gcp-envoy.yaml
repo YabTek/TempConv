@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tempconv-envoy
+  namespace: tempconv
+  labels:
+    app: tempconv-envoy
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: tempconv-envoy
+  template:
+    metadata:
+      labels:
+        app: tempconv-envoy
+    spec:
+      containers:
+      - name: envoy
+        image: us-central1-docker.pkg.dev/temperatureconv-485913/tempconv-repo/tempconv-envoy:latest
+        ports:
+        - containerPort: 8080
+          name: http
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "128Mi"
+            cpu: "200m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tempconv-envoy-service
+  namespace: tempconv
+  labels:
+    app: tempconv-envoy
+spec:
+  type: ClusterIP
+  selector:
+    app: tempconv-envoy
+  ports:
+  - port: 8080
+    targetPort: 8080
+    protocol: TCP
+    name: http
